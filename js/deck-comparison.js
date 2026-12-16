@@ -30,6 +30,18 @@
   function render() {
     const data = latest;
     if (!data) return;
+
+    // Re-rendering replaces the controls, so remember focus and the caret.
+    // Restoring them keeps search typing continuous across filtered renders.
+    const focusedControl = results.contains(document.activeElement) ? document.activeElement : null;
+    const focusedControlId = focusedControl?.id;
+    const selectionStart = typeof focusedControl?.selectionStart === "number"
+      ? focusedControl.selectionStart
+      : null;
+    const selectionEnd = typeof focusedControl?.selectionEnd === "number"
+      ? focusedControl.selectionEnd
+      : null;
+
     const filter = document.getElementById("cardFilter")?.value.trim().toLowerCase() || "";
     const sortMode = document.getElementById("sortMode")?.value || "name";
     const filterRows = rows => {
@@ -57,9 +69,14 @@
           .map(w => `<p>Deck ${w.deck}, line ${w.line}: ${escapeHtml(w.text)} — ${escapeHtml(w.message)}</p>`).join("")}
       </div>` : ""}
     `;
-    document.getElementById("cardFilter").addEventListener("input", render);
-    document.getElementById("sortMode").addEventListener("change", render);
-    document.getElementById("copyResults").addEventListener("click", copyResults);
+
+    if (focusedControlId) {
+      const replacement = document.getElementById(focusedControlId);
+      replacement?.focus();
+      if (selectionStart !== null && selectionEnd !== null && replacement?.setSelectionRange) {
+        replacement.setSelectionRange(selectionStart, selectionEnd);
+      }
+    }
   }
 
   function plainText() {
@@ -87,6 +104,20 @@
       status.textContent = "Clipboard access unavailable in this browser.";
     }
   }
+
+  // Delegate control events from the stable results container. Its children
+  // are replaced by render(), but these listeners remain registered once.
+  results.addEventListener("input", event => {
+    if (event.target.matches("#cardFilter")) render();
+  });
+
+  results.addEventListener("change", event => {
+    if (event.target.matches("#sortMode")) render();
+  });
+
+  results.addEventListener("click", event => {
+    if (event.target.closest("#copyResults")) copyResults();
+  });
 
   compareButton.addEventListener("click", () => {
     if (!deckAInput.value.trim() || !deckBInput.value.trim()) {
