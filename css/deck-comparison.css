@@ -29,6 +29,15 @@
 .comparison-table { width: 100%; border-collapse: collapse; text-align: left; }
 .comparison-table th, .comparison-table td { padding: .55rem .45rem; border-bottom: 1px solid var(--ink-soft); }
 .comparison-table th:not(:first-child), .comparison-table td:not(:first-child) { text-align: right; white-space: nowrap; }
+.comparison-table .comparison-total-row th,
+.comparison-table .comparison-total-row td {
+  border-top: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  background: var(--screen-dim);
+  font-weight: 700;
+}
+.comparison-table .comparison-total-row th { text-align: left; }
+.comparison-table .comparison-total-row td { text-align: right; }
 .empty-state, .parse-warnings { color: var(--ink-soft); }
 .parse-warnings { border: 1px solid var(--ink-soft); padding: .75rem; margin-top: 1rem; }
 .parse-warnings p { overflow-wrap: anywhere; }

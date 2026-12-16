@@ -17,14 +17,26 @@
     }[char]));
   }
 
+  function sectionTotals(rows) {
+    return rows.reduce((totals, row) => ({
+      a: totals.a + row.a,
+      b: totals.b + row.b,
+      difference: totals.difference + row.difference
+    }), { a: 0, b: 0, difference: 0 });
+  }
+
   function cardRows(rows) {
-    if (!rows.length) return '<p class="empty-state">No cards in this group.</p>';
+    const totals = sectionTotals(rows);
     return `<div class="comparison-table-wrap"><table class="comparison-table">
       <thead><tr><th>Card</th><th>Deck A</th><th>Deck B</th><th>Difference</th></tr></thead>
-      <tbody>${rows.map(row => `<tr>
+      <tbody>${rows.length ? rows.map(row => `<tr>
         <td>${escapeHtml(row.name)}</td><td>${row.a}</td><td>${row.b}</td>
         <td>${row.difference > 0 ? "+" : ""}${row.difference}</td>
-      </tr>`).join("")}</tbody></table></div>`;
+      </tr>`).join("") : '<tr><td colspan="4" class="empty-state">No cards in this group.</td></tr>'}
+      <tr class="comparison-total-row">
+        <th scope="row">TOTAL</th><td>${totals.a}</td><td>${totals.b}</td>
+        <td>${totals.difference > 0 ? "+" : ""}${totals.difference}</td>
+      </tr></tbody></table></div>`;
   }
 
   function render() {
@@ -89,10 +101,16 @@
       "", "SHARED"
     ];
     latest.shared.forEach(row => lines.push(`${row.name}: A ${row.a}, B ${row.b}`));
+    const sharedTotals = sectionTotals(latest.shared);
+    lines.push(`TOTAL: A ${sharedTotals.a}, B ${sharedTotals.b}, Difference ${sharedTotals.difference}`);
     lines.push("", "ONLY IN DECK A");
     latest.onlyA.forEach(row => lines.push(`${row.name}: ${row.a}`));
+    const onlyATotals = sectionTotals(latest.onlyA);
+    lines.push(`TOTAL: A ${onlyATotals.a}, B ${onlyATotals.b}, Difference ${onlyATotals.difference}`);
     lines.push("", "ONLY IN DECK B");
     latest.onlyB.forEach(row => lines.push(`${row.name}: ${row.b}`));
+    const onlyBTotals = sectionTotals(latest.onlyB);
+    lines.push(`TOTAL: A ${onlyBTotals.a}, B ${onlyBTotals.b}, Difference ${onlyBTotals.difference}`);
     return lines.join("\n");
   }
 
