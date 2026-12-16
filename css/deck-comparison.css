@@ -1,0 +1,39 @@
+/* Deck comparison page styles; uses the Resource Hub's existing pixel theme. */
+.deck-comparison-page .comparison-header { text-align: center; }
+.deck-comparison-header, .comparison-header h1 { margin-bottom: 1rem; }
+.back-link { display: inline-block; margin-bottom: 1rem; color: var(--ink-soft); text-decoration: none; }
+.deck-input-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+.deck-input { display: flex; flex-direction: column; gap: .5rem; font-weight: 700; }
+.deck-input textarea, .result-controls input, .result-controls select {
+  width: 100%; box-sizing: border-box; padding: .75rem; border: 2px solid var(--ink);
+  border-radius: 4px; background: var(--screen); color: var(--ink); font: inherit;
+}
+.deck-input textarea { min-height: 16rem; resize: vertical; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .9rem; }
+.comparison-actions, .result-controls { display: flex; align-items: end; gap: .75rem; flex-wrap: wrap; margin: 1rem 0 1.5rem; }
+.comparison-actions button, .result-controls button {
+  padding: .7rem 1rem; border: 2px solid var(--ink); background: var(--ink); color: var(--screen);
+  font: inherit; font-weight: 700; cursor: pointer;
+}
+.comparison-actions .secondary-button, .result-controls .secondary-button { background: transparent; color: var(--ink); }
+#statusMessage { font-size: .9rem; }
+.comparison-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .65rem; margin: 1.5rem 0; }
+.comparison-summary > div { border: 2px solid var(--ink); padding: .8rem; display: flex; flex-direction: column; gap: .2rem; text-align: center; }
+.comparison-summary strong { font-size: 1.5rem; }
+.comparison-summary span { font-weight: 700; }
+.comparison-summary small { color: var(--ink-soft); }
+.result-controls label { display: flex; flex-direction: column; gap: .35rem; font-size: .8rem; font-weight: 700; min-width: 10rem; }
+.result-controls label:first-child { flex: 1; }
+.result-group { margin: 1.5rem 0; }
+.result-group h2, .parse-warnings h2 { border-bottom: 2px solid var(--ink); padding-bottom: .45rem; }
+.comparison-table-wrap { overflow-x: auto; }
+.comparison-table { width: 100%; border-collapse: collapse; text-align: left; }
+.comparison-table th, .comparison-table td { padding: .55rem .45rem; border-bottom: 1px solid var(--ink-soft); }
+.comparison-table th:not(:first-child), .comparison-table td:not(:first-child) { text-align: right; white-space: nowrap; }
+.empty-state, .parse-warnings { color: var(--ink-soft); }
+.parse-warnings { border: 1px solid var(--ink-soft); padding: .75rem; margin-top: 1rem; }
+.parse-warnings p { overflow-wrap: anywhere; }
+@media (max-width: 700px) {
+  .deck-input-grid { grid-template-columns: 1fr; }
+  .comparison-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .comparison-actions { align-items: stretch; }
+}

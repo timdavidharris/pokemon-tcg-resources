@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deck Comparison | Pokémon TCG Resource Hub</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/deck-comparison.css">
+</head>
+<body class="deck-comparison-page">
+  <div class="container">
+    <div class="dex-shell pixel-lg">
+      <div class="screen pixel-lg">
+        <div class="scanlines"></div>
+        <div class="screen-content">
+          <header class="comparison-header">
+            <a class="back-link" href="../index.html">← RESOURCE HUB</a>
+            <h1>DECK<br>COMPARISON</h1>
+            <p>Compare two Pokémon TCG decklists, card by card.</p>
+          </header>
+          <main id="deckComparisonApp">
+            <section class="deck-input-grid" aria-label="Decklists">
+              <label class="deck-input">
+                <span>DECK A</span>
+                <textarea id="deckA" rows="13" placeholder="Pokémon: 20&#10;4 Abra (MEG)&#10;..."></textarea>
+              </label>
+              <label class="deck-input">
+                <span>DECK B</span>
+                <textarea id="deckB" rows="13" placeholder="Pokémon: 20&#10;4 Abra (MEG)&#10;..."></textarea>
+              </label>
+            </section>
+            <div class="comparison-actions">
+              <button id="compareButton" type="button">COMPARE DECKS</button>
+              <button id="clearButton" type="button" class="secondary-button">CLEAR</button>
+              <span id="statusMessage" role="status" aria-live="polite"></span>
+            </div>
+            <section id="comparisonResults" hidden aria-live="polite"></section>
+          </main>
+        </div>
+      </div>
+      <div class="dex-bottombar"><a href="../index.html" class="share-link">▸ BACK TO RESOURCE HUB</a></div>
+    </div>
+  </div>
+  <script src="../js/deck-comparison-core.js"></script>
+  <script src="../js/deck-comparison.js"></script>
+</body>
+</html>
