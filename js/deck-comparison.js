@@ -1,0 +1,110 @@
+(function () {
+  "use strict";
+  const core = window.DeckComparisonCore;
+  const deckAInput = document.getElementById("deckA");
+  const deckBInput = document.getElementById("deckB");
+  const results = document.getElementById("comparisonResults");
+  const status = document.getElementById("statusMessage");
+  const compareButton = document.getElementById("compareButton");
+  const clearButton = document.getElementById("clearButton");
+  if (!core || !deckAInput || !deckBInput || !results) return;
+
+  let latest = null;
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[char]));
+  }
+
+  function cardRows(rows) {
+    if (!rows.length) return '<p class="empty-state">No cards in this group.</p>';
+    return `<div class="comparison-table-wrap"><table class="comparison-table">
+      <thead><tr><th>Card</th><th>Deck A</th><th>Deck B</th><th>Difference</th></tr></thead>
+      <tbody>${rows.map(row => `<tr>
+        <td>${escapeHtml(row.name)}</td><td>${row.a}</td><td>${row.b}</td>
+        <td>${row.difference > 0 ? "+" : ""}${row.difference}</td>
+      </tr>`).join("")}</tbody></table></div>`;
+  }
+
+  function render() {
+    const data = latest;
+    if (!data) return;
+    const filter = document.getElementById("cardFilter")?.value.trim().toLowerCase() || "";
+    const sortMode = document.getElementById("sortMode")?.value || "name";
+    const filterRows = rows => {
+      const filtered = rows.filter(row => row.name.toLowerCase().includes(filter));
+      return sortMode === "name" ? filtered.sort((a, b) => a.name.localeCompare(b.name)) : filtered;
+    };
+    const shared = filterRows(data.shared), onlyA = filterRows(data.onlyA), onlyB = filterRows(data.onlyB);
+    results.innerHTML = `
+      <div class="comparison-summary">
+        <div><strong>${data.a.total}</strong><span>Deck A cards</span><small>${data.a.unique} unique</small></div>
+        <div><strong>${data.b.total}</strong><span>Deck B cards</span><small>${data.b.unique} unique</small></div>
+        <div><strong>${data.sharedUnique}</strong><span>Shared cards</span><small>${data.intersectionCopies} shared copies</small></div>
+        <div><strong>${data.similarity.toFixed(1)}%</strong><span>Weighted similarity</span><small>${data.intersectionCopies} / ${data.unionCopies} copies</small></div>
+      </div>
+      <div class="result-controls">
+        <label>FILTER CARDS <input id="cardFilter" type="search" placeholder="Search card names..." value="${escapeHtml(filter)}"></label>
+        <label>SORT <select id="sortMode"><option value="name">Alphabetical</option></select></label>
+        <button id="copyResults" type="button" class="secondary-button">COPY TEXT</button>
+      </div>
+      <section class="result-group"><h2>SHARED (${shared.length})</h2>${cardRows(shared)}</section>
+      <section class="result-group"><h2>ONLY IN DECK A (${onlyA.length})</h2>${cardRows(onlyA)}</section>
+      <section class="result-group"><h2>ONLY IN DECK B (${onlyB.length})</h2>${cardRows(onlyB)}</section>
+      ${data.a.warnings.length || data.b.warnings.length ? `<div class="parse-warnings"><h2>LINES TO CHECK</h2>
+        ${[...data.a.warnings.map(w => ({...w, deck:"A"})), ...data.b.warnings.map(w => ({...w, deck:"B"}))]
+          .map(w => `<p>Deck ${w.deck}, line ${w.line}: ${escapeHtml(w.text)} — ${escapeHtml(w.message)}</p>`).join("")}
+      </div>` : ""}
+    `;
+    document.getElementById("cardFilter").addEventListener("input", render);
+    document.getElementById("sortMode").addEventListener("change", render);
+    document.getElementById("copyResults").addEventListener("click", copyResults);
+  }
+
+  function plainText() {
+    if (!latest) return "";
+    const lines = [
+      `Deck A: ${latest.a.total} cards / ${latest.a.unique} unique`,
+      `Deck B: ${latest.b.total} cards / ${latest.b.unique} unique`,
+      `Shared unique cards: ${latest.sharedUnique}`,
+      `Weighted similarity: ${latest.similarity.toFixed(1)}% (${latest.intersectionCopies}/${latest.unionCopies})`,
+      "", "SHARED"
+    ];
+    latest.shared.forEach(row => lines.push(`${row.name}: A ${row.a}, B ${row.b}`));
+    lines.push("", "ONLY IN DECK A");
+    latest.onlyA.forEach(row => lines.push(`${row.name}: ${row.a}`));
+    lines.push("", "ONLY IN DECK B");
+    latest.onlyB.forEach(row => lines.push(`${row.name}: ${row.b}`));
+    return lines.join("\n");
+  }
+
+  async function copyResults() {
+    try {
+      await navigator.clipboard.writeText(plainText());
+      status.textContent = "Results copied.";
+    } catch (_) {
+      status.textContent = "Clipboard access unavailable in this browser.";
+    }
+  }
+
+  compareButton.addEventListener("click", () => {
+    if (!deckAInput.value.trim() || !deckBInput.value.trim()) {
+      status.textContent = "Paste both decklists to compare them.";
+      return;
+    }
+    latest = core.compareDecks(deckAInput.value, deckBInput.value);
+    results.hidden = false;
+    render();
+    status.textContent = "Comparison complete.";
+  });
+
+  clearButton.addEventListener("click", () => {
+    deckAInput.value = "";
+    deckBInput.value = "";
+    latest = null;
+    results.hidden = true;
+    results.innerHTML = "";
+    status.textContent = "";
+  });
+})();
