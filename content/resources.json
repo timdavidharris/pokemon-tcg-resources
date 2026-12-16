@@ -112,6 +112,13 @@
     "badge": "Official"
   },
   {
+  "name": "Deck Comparison",
+  "url": "./content/deck-comparison.html",
+  "category": "Deck Building",
+  "description": "Compare two Pokémon TCG decklists, quantities, shared cards, and weighted similarity.",
+  "badge": "Tool"
+  },
+  {
     "name": "Rules & Rulings",
     "url": "https://compendium.pokegym.net/",
     "category": "Official & Rules",
