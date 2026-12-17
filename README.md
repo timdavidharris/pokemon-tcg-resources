@@ -2,7 +2,7 @@
 
 A lightweight, retro-styled web directory and quick-reference utility for Pokémon Trading Card Game players—both competitive and casual.
 
-[![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Live%20Demo-brightgreen)](https://timdavidharris.github.io/pokemon-tcg-resources/)
+[![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Live%20Demo-brightgreen)](https://timdavidharris-ai-agent.github.io/pokemon-tcg-resources-v2/)
 
 ---
 
