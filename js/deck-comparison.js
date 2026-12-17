@@ -25,14 +25,29 @@
     }), { a: 0, b: 0, difference: 0 });
   }
 
-  function cardRows(rows) {
+  function cardRows(rows, sortMode) {
     const totals = sectionTotals(rows);
-    return `<div class="comparison-table-wrap"><table class="comparison-table">
-      <thead><tr><th>Card</th><th>Deck A</th><th>Deck B</th><th>Difference</th></tr></thead>
-      <tbody>${rows.length ? rows.map(row => `<tr>
+    let bodyRows;
+    if (sortMode === "type" && rows.length) {
+      const typeLabels = { pokemon: "Pokémon", trainer: "Trainer", energy: "Energy" };
+      const typeOrder = ["pokemon", "trainer", "energy"];
+      bodyRows = typeOrder.filter(type => rows.some(row => row.type === type)).map(type => {
+        const cards = rows.filter(row => row.type === type);
+        return `<tr class="comparison-type-heading"><th scope="row">${typeLabels[type]}</th><td></td><td></td><td></td></tr>` +
+          cards.map(row => `<tr>
+            <td>${escapeHtml(row.name)}</td><td>${row.a}</td><td>${row.b}</td>
+            <td>${row.difference > 0 ? "+" : ""}${row.difference}</td>
+          </tr>`).join("");
+      }).join("");
+    } else {
+      bodyRows = rows.length ? rows.map(row => `<tr>
         <td>${escapeHtml(row.name)}</td><td>${row.a}</td><td>${row.b}</td>
         <td>${row.difference > 0 ? "+" : ""}${row.difference}</td>
-      </tr>`).join("") : '<tr><td colspan="4" class="empty-state">No cards in this group.</td></tr>'}
+      </tr>`).join("") : '<tr><td colspan="4" class="empty-state">No cards in this group.</td></tr>';
+    }
+    return `<div class="comparison-table-wrap"><table class="comparison-table">
+      <thead><tr><th>Card</th><th>Deck A</th><th>Deck B</th><th>Difference</th></tr></thead>
+      <tbody>${bodyRows}
       <tr class="comparison-total-row">
         <th scope="row">TOTAL</th><td>${totals.a}</td><td>${totals.b}</td>
         <td>${totals.difference > 0 ? "+" : ""}${totals.difference}</td>
@@ -81,9 +96,9 @@
         </select></label>
         <button id="copyResults" type="button" class="secondary-button">COPY TEXT</button>
       </div>
-      <section class="result-group"><h2>SHARED (${shared.length})</h2>${cardRows(shared)}</section>
-      <section class="result-group"><h2>ONLY IN DECK A (${onlyA.length})</h2>${cardRows(onlyA)}</section>
-      <section class="result-group"><h2>ONLY IN DECK B (${onlyB.length})</h2>${cardRows(onlyB)}</section>
+      <section class="result-group"><h2>SHARED (${shared.length})</h2>${cardRows(shared, sortMode)}</section>
+      <section class="result-group"><h2>ONLY IN DECK A (${onlyA.length})</h2>${cardRows(onlyA, sortMode)}</section>
+      <section class="result-group"><h2>ONLY IN DECK B (${onlyB.length})</h2>${cardRows(onlyB, sortMode)}</section>
       ${data.a.warnings.length || data.b.warnings.length ? `<div class="parse-warnings"><h2>LINES TO CHECK</h2>
         ${[...data.a.warnings.map(w => ({...w, deck:"A"})), ...data.b.warnings.map(w => ({...w, deck:"B"}))]
           .map(w => `<p>Deck ${w.deck}, line ${w.line}: ${escapeHtml(w.text)} — ${escapeHtml(w.message)}</p>`).join("")}
