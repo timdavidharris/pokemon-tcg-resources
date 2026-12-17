@@ -66,7 +66,11 @@
   }
 
   function cleanCardName(text) {
-    let name = stripCollectorNumber(cleanText(text));
+    let name = cleanText(text);
+    // Deck tools commonly append set and collector number without parentheses:
+    // "Fire Energy MEE 2" or "Shadowy Darkness Energy PBL 83".
+    name = name.replace(/\s+[A-Z0-9]{2,6}\s+#?\d{1,3}(?:\s*\/\s*\d{1,3})?\s*$/i, "");
+    name = stripCollectorNumber(name);
     // Remove common printing annotations, but retain meaningful card suffixes (ex, V, VMAX, etc.).
     name = name
       .replace(/\s*\[(?:holo|reverse holo|reverse|foil|promo|alternate art|alt art)\]\s*$/i, "")
