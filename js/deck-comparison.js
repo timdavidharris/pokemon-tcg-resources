@@ -56,10 +56,15 @@
 
     const filter = document.getElementById("cardFilter")?.value.trim().toLowerCase() || "";
     const sortMode = document.getElementById("sortMode")?.value || "name";
-    const filterRows = rows => {
-      const filtered = rows.filter(row => row.name.toLowerCase().includes(filter));
-      return sortMode === "name" ? filtered.sort((a, b) => a.name.localeCompare(b.name)) : filtered;
-    };
+    const typeOrder = { pokemon: 0, trainer: 1, energy: 2 };
+    const sortRows = rows => rows.sort((a, b) => {
+      if (sortMode === "type") {
+        const typeDifference = (typeOrder[a.type] ?? 99) - (typeOrder[b.type] ?? 99);
+        if (typeDifference) return typeDifference;
+      }
+      return a.name.localeCompare(b.name);
+    });
+    const filterRows = rows => sortRows(rows.filter(row => row.name.toLowerCase().includes(filter)));
     const shared = filterRows(data.shared), onlyA = filterRows(data.onlyA), onlyB = filterRows(data.onlyB);
     results.innerHTML = `
       <div class="comparison-summary">
@@ -70,7 +75,10 @@
       </div>
       <div class="result-controls">
         <label>FILTER CARDS <input id="cardFilter" type="search" placeholder="Search card names..." value="${escapeHtml(filter)}"></label>
-        <label>SORT <select id="sortMode"><option value="name">Alphabetical</option></select></label>
+        <label>SORT <select id="sortMode">
+          <option value="name" ${sortMode === "name" ? "selected" : ""}>Alphabetical</option>
+          <option value="type" ${sortMode === "type" ? "selected" : ""}>Type (Pokémon, Trainers, Energy)</option>
+        </select></label>
         <button id="copyResults" type="button" class="secondary-button">COPY TEXT</button>
       </div>
       <section class="result-group"><h2>SHARED (${shared.length})</h2>${cardRows(shared)}</section>
