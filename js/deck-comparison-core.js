@@ -19,6 +19,7 @@
   };
   const TRAINER_TYPES = new Set(["item", "supporter", "stadium", "pokemon tool", "pokémon tool", "tool"]);
   const BASIC_ENERGY = new Set(["grass", "fire", "water", "lightning", "psychic", "fighting", "darkness", "metal", "fairy"]);
+  const ENERGY_SYMBOLS = { G: "grass", R: "fire", W: "water", L: "lightning", P: "psychic", F: "fighting", D: "darkness", M: "metal" };
 
   function cleanText(value) {
     return String(value || "").normalize("NFKC").replace(/[’‘]/g, "'").replace(/\s+/g, " ").trim();
@@ -65,7 +66,11 @@
   }
 
   function cleanCardName(text) {
-    let name = stripCollectorNumber(cleanText(text));
+    let name = cleanText(text);
+    // Deck tools commonly append set and collector number without parentheses:
+    // "Fire Energy MEE 2" or "Shadowy Darkness Energy PBL 83".
+    name = name.replace(/\s+[A-Z0-9]{2,6}\s+#?\d{1,3}(?:\s*\/\s*\d{1,3})?\s*$/i, "");
+    name = stripCollectorNumber(name);
     // Remove common printing annotations, but retain meaningful card suffixes (ex, V, VMAX, etc.).
     name = name
       .replace(/\s*\[(?:holo|reverse holo|reverse|foil|promo|alternate art|alt art)\]\s*$/i, "")
@@ -86,12 +91,18 @@
     return "pokemon";
   }
 
+  function basicEnergyType(name) {
+    const lower = normalizeName(name).replace(/\s*\([a-z0-9]{2,6}\)\s*$/i, "").trim();
+    const match = lower.match(/^(?:basic\s+)?(?:\{([a-z])\}|(grass|fire|water|lightning|psychic|fighting|darkness|metal|fairy))\s+energy(?:\s+basic)?$/i);
+    if (!match) return null;
+    const type = match[2] || ENERGY_SYMBOLS[match[1].toUpperCase()];
+    return type && BASIC_ENERGY.has(type) ? type : null;
+  }
+
   function energyKind(name) {
     const lower = normalizeName(name).replace(/\s*\([a-z0-9]{2,6}\)\s*$/i, "");
+    if (basicEnergyType(name)) return "basic";
     if (/\bspecial energy\b/.test(lower) || /\b\d+\s+energy\b/.test(lower)) return "special";
-    for (const type of BASIC_ENERGY) {
-      if (new RegExp(`^(?:basic\\s+)?${type}\\s+energy(?:\\s+basic)?$`).test(lower)) return "basic";
-    }
     return "unknown";
   }
 
@@ -100,12 +111,11 @@
     const lower = normalizeName(name);
     if (type === "energy") {
       const energyName = name.replace(/\s*\([A-Z0-9]{2,6}\)\s*$/i, "").trim();
-      const energyLower = normalizeName(energyName);
-      const kind = energyKind(name);
-      if (kind === "basic") {
-        const typeName = energyLower.replace(/^basic\s+/, "").replace(/\s+basic$/, "").replace(/\s+energy$/, "");
+      const typeName = basicEnergyType(name);
+      if (typeName) {
         return { key: `energy:basic:${typeName}`, displayName: `${typeName[0].toUpperCase()}${typeName.slice(1)} Basic Energy`, type: "energy" };
       }
+      const energyLower = normalizeName(energyName);
       return { key: `energy:special:${energyLower}`, displayName: energyName, type: "energy" };
     }
 
