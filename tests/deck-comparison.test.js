@@ -34,14 +34,14 @@ test("weighted Jaccard uses min/max copy totals", () => {
 });
 
 test("normalizes basic energy names and symbol aliases while keeping types distinct", () => {
-  const parsed = parseDecklist("Energy\\n2 Basic Fire Energy\\n3 Fire Energy (SVE) 2\\n1 Basic {R} Energy\\n4 {F} Energy\\n");
+  const parsed = parseDecklist("Energy\n2 Basic Fire Energy\n3 Fire Energy (SVE) 2\n1 Basic {R} Energy\n4 {F} Energy\n");
   assert.equal(parsed.unique, 2);
   assert.equal(parsed.cards.find(card => card.key === "energy:basic:fire").quantity, 6);
   assert.equal(parsed.cards.find(card => card.key === "energy:basic:fighting").quantity, 4);
 });
 
 test("keeps special energy separate from basic energy and aggregates its printings", () => {
-  const parsed = parseDecklist("Energy\\n2 Double Turbo Energy (BRS) 151\\n1 Double Turbo Energy (CRZ) 151\\n3 Basic Colorless Energy\\n");
+  const parsed = parseDecklist("Energy\n2 Double Turbo Energy (BRS) 151\n1 Double Turbo Energy (CRZ) 151\n3 Basic Colorless Energy\n");
   assert.equal(parsed.unique, 2);
   assert.equal(parsed.cards.find(card => card.displayName === "Double Turbo Energy").quantity, 3);
 });
