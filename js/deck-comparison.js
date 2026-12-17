@@ -48,20 +48,11 @@
     return `<div class="comparison-table-wrap"><table class="comparison-table">
       <thead><tr><th>Card</th><th>Deck A</th><th>Deck B</th><th>Difference</th></tr></thead>
       <tbody>${bodyRows}
-  function cardRows(rows) {
-    const totals = sectionTotals(rows);
-    return `<div class="comparison-table-wrap"><table class="comparison-table">
-      <thead><tr><th>Card</th><th>Deck A</th><th>Deck B</th><th>Difference</th></tr></thead>
-      <tbody>${rows.length ? rows.map(row => `<tr>
-        <td>${escapeHtml(row.name)}</td><td>${row.a}</td><td>${row.b}</td>
-        <td>${row.difference > 0 ? "+" : ""}${row.difference}</td>
-      </tr>`).join("") : '<tr><td colspan="4" class="empty-state">No cards in this group.</td></tr>'}
       <tr class="comparison-total-row">
         <th scope="row">TOTAL</th><td>${totals.a}</td><td>${totals.b}</td>
         <td>${totals.difference > 0 ? "+" : ""}${totals.difference}</td>
       </tr></tbody></table></div>`;
   }
-
   function render() {
     const data = latest;
     if (!data) return;
