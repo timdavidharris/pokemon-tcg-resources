@@ -19,6 +19,7 @@
   };
   const TRAINER_TYPES = new Set(["item", "supporter", "stadium", "pokemon tool", "pokémon tool", "tool"]);
   const BASIC_ENERGY = new Set(["grass", "fire", "water", "lightning", "psychic", "fighting", "darkness", "metal", "fairy"]);
+  const ENERGY_SYMBOLS = { G: "grass", R: "fire", W: "water", L: "lightning", P: "psychic", F: "fighting", D: "darkness", M: "metal" };
 
   function cleanText(value) {
     return String(value || "").normalize("NFKC").replace(/[’‘]/g, "'").replace(/\s+/g, " ").trim();
@@ -86,12 +87,18 @@
     return "pokemon";
   }
 
+  function basicEnergyType(name) {
+    const lower = normalizeName(name).replace(/\\s*\\([a-z0-9]{2,6}\\)\\s*$/i, "").trim();
+    const match = lower.match(/^(?:basic\\s+)?(?:\\{([a-z])\\}|(grass|fire|water|lightning|psychic|fighting|darkness|metal|fairy))\\s+energy(?:\\s+basic)?$/i);
+    if (!match) return null;
+    const type = match[2] || ENERGY_SYMBOLS[match[1].toUpperCase()];
+    return type && BASIC_ENERGY.has(type) ? type : null;
+  }
+
   function energyKind(name) {
-    const lower = normalizeName(name).replace(/\s*\([a-z0-9]{2,6}\)\s*$/i, "");
-    if (/\bspecial energy\b/.test(lower) || /\b\d+\s+energy\b/.test(lower)) return "special";
-    for (const type of BASIC_ENERGY) {
-      if (new RegExp(`^(?:basic\\s+)?${type}\\s+energy(?:\\s+basic)?$`).test(lower)) return "basic";
-    }
+    const lower = normalizeName(name).replace(/\\s*\\([a-z0-9]{2,6}\\)\\s*$/i, "");
+    if (basicEnergyType(name)) return "basic";
+    if (/\\bspecial energy\\b/.test(lower) || /\\b\\d+\\s+energy\\b/.test(lower)) return "special";
     return "unknown";
   }
 
@@ -99,13 +106,12 @@
     const name = cleanCardName(cardName);
     const lower = normalizeName(name);
     if (type === "energy") {
-      const energyName = name.replace(/\s*\([A-Z0-9]{2,6}\)\s*$/i, "").trim();
-      const energyLower = normalizeName(energyName);
-      const kind = energyKind(name);
-      if (kind === "basic") {
-        const typeName = energyLower.replace(/^basic\s+/, "").replace(/\s+basic$/, "").replace(/\s+energy$/, "");
+      const energyName = name.replace(/\\s*\\([A-Z0-9]{2,6}\\)\\s*$/i, "").trim();
+      const typeName = basicEnergyType(name);
+      if (typeName) {
         return { key: `energy:basic:${typeName}`, displayName: `${typeName[0].toUpperCase()}${typeName.slice(1)} Basic Energy`, type: "energy" };
       }
+      const energyLower = normalizeName(energyName);
       return { key: `energy:special:${energyLower}`, displayName: energyName, type: "energy" };
     }
 
